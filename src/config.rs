@@ -5,6 +5,8 @@
 //! the per-provider match. The application owns the loading; this is only the
 //! schema plus the glue.
 
+use std::fmt;
+
 use serde::Deserialize;
 
 use crate::error::SendError;
@@ -25,7 +27,7 @@ use crate::mailer::Mailer;
 ///
 /// Build it with [`ProviderConfig::build`]; for a fallback chain, pass several
 /// to [`FallbackMailer::from_configs`](crate::FallbackMailer::from_configs).
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(tag = "provider", rename_all = "snake_case")]
 pub enum ProviderConfig {
     #[cfg(feature = "lettermint")]
@@ -64,6 +66,65 @@ pub enum ProviderConfig {
         #[serde(default)]
         pass: Option<String>,
     },
+}
+
+// No variant exists without a provider feature.
+#[allow(dead_code)]
+const REDACTED: &str = "***";
+
+/// Prints secrets as `"***"` so configs can be logged.
+impl fmt::Debug for ProviderConfig {
+    #[allow(unused_variables)]
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match *self {
+            #[cfg(feature = "lettermint")]
+            ProviderConfig::Lettermint { .. } => f
+                .debug_struct("Lettermint")
+                .field("token", &REDACTED)
+                .finish(),
+            #[cfg(feature = "postmark")]
+            ProviderConfig::Postmark { .. } => f
+                .debug_struct("Postmark")
+                .field("token", &REDACTED)
+                .finish(),
+            #[cfg(feature = "sendgrid")]
+            ProviderConfig::Sendgrid { .. } => f
+                .debug_struct("Sendgrid")
+                .field("api_key", &REDACTED)
+                .finish(),
+            #[cfg(feature = "ses")]
+            ProviderConfig::Ses {
+                ref region,
+                ref access_key_id,
+                ref secret_access_key,
+                ref configuration_set,
+            } => f
+                .debug_struct("Ses")
+                .field("region", region)
+                .field("access_key_id", access_key_id)
+                .field(
+                    "secret_access_key",
+                    &secret_access_key.as_ref().map(|_| REDACTED),
+                )
+                .field("configuration_set", configuration_set)
+                .finish(),
+            #[cfg(feature = "smtp")]
+            ProviderConfig::Smtp {
+                ref host,
+                ref port,
+                ref tls,
+                ref user,
+                ref pass,
+            } => f
+                .debug_struct("Smtp")
+                .field("host", host)
+                .field("port", port)
+                .field("tls", tls)
+                .field("user", user)
+                .field("pass", &pass.as_ref().map(|_| REDACTED))
+                .finish(),
+        }
+    }
 }
 
 impl ProviderConfig {

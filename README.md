@@ -294,12 +294,12 @@ Note: building an SMTP mailer (directly or via config) sets up a lettre connecti
 
 | Feature | Default | Description |
 |---------|---------|-------------|
-| `lettermint-reqwest-013` | yes | Lettermint provider on reqwest 0.13 (rustls) |
-| `lettermint-reqwest-012` | no | Lettermint provider on reqwest 0.12 (rustls) |
+| `lettermint-reqwest-013` | yes | Lettermint provider on reqwest 0.13 (rustls with aws-lc-rs) |
+| `lettermint-reqwest-012` | no | Lettermint provider on reqwest 0.12 (rustls with ring) |
 | `lettermint` | no | Lettermint provider without a reqwest backend (pick one of the two above) |
-| `postmark` | no | Postmark provider |
-| `sendgrid` | no | SendGrid provider |
-| `smtp` | no | SMTP provider (any server, via lettre) |
+| `postmark` | no | Postmark provider (reqwest 0.13, rustls with aws-lc-rs) |
+| `sendgrid` | no | SendGrid provider (reqwest 0.13, rustls with aws-lc-rs) |
+| `smtp` | no | SMTP provider (any server, via lettre; rustls with aws-lc-rs) |
 | `ses` | no | Amazon SES provider (SESv2 API, via the AWS SDK) |
 | `config` | no | Deserializable `ProviderConfig` for TOML/env-driven setup (pulls in serde) |
 
@@ -332,7 +332,11 @@ SMTP has no side channel for tags or metadata: anything added would become recip
 
 Batch size for SMTP is unbounded by polymail (sends are sequential over one pooled connection), but real servers may throttle or greylist after N messages per session.
 
-The `smtp` feature uses rustls with bundled webpki-roots, not the system trust store. For corporate or system CAs, build your own `AsyncSmtpTransport` and pass it to `SmtpMailer::with_transport`.
+The `smtp` feature uses rustls (aws-lc-rs) with bundled webpki-roots, not the system trust store. For corporate or system CAs, build your own `AsyncSmtpTransport` and pass it to `SmtpMailer::with_transport`. The reqwest 0.13 providers (Lettermint default backend, Postmark, SendGrid) verify against the system trust store via rustls-platform-verifier; the `lettermint-reqwest-012` backend uses bundled webpki-roots.
+
+### Post-quantum TLS
+
+Lettermint (default backend), Postmark, SendGrid, SMTP and SES (the AWS SDK's default HTTPS client) run rustls on aws-lc-rs and offer the hybrid X25519MLKEM768 key exchange first, falling back to classical groups when the server doesn't support it. The `lettermint-reqwest-012` backend stays on ring, which has no X25519MLKEM768, unless the application installs aws-lc-rs as the process-wide provider with `rustls::crypto::aws_lc_rs::default_provider().install_default()` before building the mailer. An installed process-wide provider also takes precedence for Lettermint, Postmark, SendGrid and SMTP. With `tls = "none"` (`SmtpTls::None`), SMTP sends message content in clear.
 
 ## Error handling
 

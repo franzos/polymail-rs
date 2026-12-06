@@ -91,6 +91,60 @@ fn ses_half_keys_are_rejected() {
     ));
 }
 
+#[cfg(any(
+    feature = "lettermint",
+    feature = "postmark",
+    feature = "sendgrid",
+    feature = "ses",
+    feature = "smtp"
+))]
+#[test]
+fn debug_redacts_secrets() {
+    let mut cases: Vec<(serde_json::Value, &str)> = Vec::new();
+    #[cfg(feature = "lettermint")]
+    cases.push((
+        json!({ "provider": "lettermint", "token": "lm-secret" }),
+        "lm-secret",
+    ));
+    #[cfg(feature = "postmark")]
+    cases.push((
+        json!({ "provider": "postmark", "token": "pm-secret" }),
+        "pm-secret",
+    ));
+    #[cfg(feature = "sendgrid")]
+    cases.push((
+        json!({ "provider": "sendgrid", "api_key": "sg-secret" }),
+        "sg-secret",
+    ));
+    #[cfg(feature = "ses")]
+    cases.push((
+        json!({
+            "provider": "ses",
+            "region": "eu-central-1",
+            "access_key_id": "AKID",
+            "secret_access_key": "ses-secret",
+        }),
+        "ses-secret",
+    ));
+    #[cfg(feature = "smtp")]
+    cases.push((
+        json!({
+            "provider": "smtp",
+            "host": "smtp.example.com",
+            "user": "user",
+            "pass": "smtp-secret",
+        }),
+        "smtp-secret",
+    ));
+
+    for (value, secret) in cases {
+        let cfg: ProviderConfig = serde_json::from_value(value).unwrap();
+        let out = format!("{cfg:?}");
+        assert!(!out.contains(secret), "secret leaked: {out}");
+        assert!(out.contains("***"), "no redaction marker: {out}");
+    }
+}
+
 #[test]
 fn unknown_provider_is_rejected() {
     let err = serde_json::from_value::<ProviderConfig>(

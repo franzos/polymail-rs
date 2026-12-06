@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.1.8] - 2026-12-06
+
+### Changed
+- SMTP TLS runs on aws-lc-rs instead of ring
+- Post-quantum key exchange (X25519MLKEM768) preferred on aws-lc-rs backends
+- `postmark` 2.0.1: reqwest 0.13 and the system trust store
+- `ProviderConfig` redacts secrets in `Debug`
+
+### Fixed
+- `lettre` 0.11.24+: STARTTLS response injection and SMTP command injection
+
 ## [0.1.7] - 2026-11-02
 
 ### Added
