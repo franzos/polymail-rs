@@ -303,6 +303,8 @@ Note: building an SMTP mailer (directly or via config) sets up a lettre connecti
 | `ses` | no | Amazon SES provider (SESv2 API, via the AWS SDK) |
 | `config` | no | Deserializable `ProviderConfig` for TOML/env-driven setup (pulls in serde) |
 
+Every provider feature compiles C code for TLS (`aws-lc-rs`, or `ring` for `lettermint-reqwest-012`), so building needs a C compiler.
+
 The two Lettermint backends are mutually exclusive; enabling both is a compile error. To use reqwest 0.12, disable defaults:
 
 ```toml
