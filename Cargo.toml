@@ -1,6 +1,6 @@
 [package]
 name = "polymail"
-version = "0.1.8"
+version = "0.1.9"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 description = "Unified email sending interface for multiple providers"
@@ -57,7 +57,7 @@ serde = { version = "1", features = ["derive"], optional = true }
 postmark = { version = "2.0.1", features = ["reqwest-rustls-tls"], optional = true }
 lettermint = { version = "0.3", default-features = false, optional = true }
 sendgrid = { version = "0.27", optional = true }
-lettre = { version = "0.11.24", default-features = false, features = ["builder"], optional = true }
+lettre = { version = "0.11.26", default-features = false, features = ["builder"], optional = true }
 base64 = { version = "0.22", optional = true }
 # Not used in code: puts X25519MLKEM768 first on aws-lc-rs (a no-op from rustls 0.23.48 on).
 rustls = { version = "0.23.46", default-features = false, features = ["prefer-post-quantum"], optional = true }

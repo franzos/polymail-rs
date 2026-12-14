@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.9] - 2026-12-14
+
+### Fixed
+- `lettre` 0.11.26+: SMTP command injection and header injection (RUSTSEC-2026-0665 to -0669)
+
 ## [0.1.8] - 2026-12-06
 
 ### Changed
